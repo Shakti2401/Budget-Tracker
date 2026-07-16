@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Budget Tracker</title>
+<style>
+  :root{
+    --ink:#1F2D3D;
+    --paper:#F5F6F3;
+    --line:#D8DAD3;
+    --line-strong:#B9BDB4;
+    --green:#2F6F4E;
+    --green-bg:#E7F1EB;
+    --amber:#9A6B1F;
+    --amber-bg:#F5EDDD;
+    --red:#A6402E;
+    --red-bg:#F6E7E3;
+    --muted:#6B7280;
+    --white:#FFFFFF;
+    --serif:'Georgia','Times New Roman',serif;
+    --sans:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important; animation:none !important;}
+  }
+  .wrap{
+    max-width:960px;
+    margin:0 auto;
+    padding:40px 20px 60px;
+  }
+  .eyebrow{
+    font-size:12px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-bottom:6px;
+  }
+  h1{
+    font-family:var(--serif);
+    font-size:32px;
+    font-weight:700;
+    margin:0 0 6px;
+  }
+  .sub{
+    color:var(--muted);
+    font-size:14px;
+    margin:0 0 28px;
+    max-width:52ch;
+  }
+  .grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:24px;
+    align-items:start;
+  }
+  .card{
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:22px 24px;
+  }
+  .card-label{
+    font-size:11px;
+    letter-spacing:0.09em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-bottom:16px;
+  }
+  .field-row{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    padding:12px 0;
+    border-bottom:1px dashed var(--line);
+    gap:12px;
+  }
+  .field-row:last-child{border-bottom:none;}
+  .field-row label{
+    font-size:15px;
+    color:#374151;
+  }
+  .field-row.primary label{
+    color:var(--ink);
+    font-weight:600;
+  }
+  .input-wrap{
+    display:flex;
+    align-items:baseline;
+    gap:4px;
+    flex-shrink:0;
+  }
+  .input-wrap .curr{color:var(--muted); font-size:15px;}
+  input[type="text"]{
+    width:120px;
+    text-align:right;
+    font-size:17px;
+    font-family:var(--serif);
+    color:var(--ink);
+    border:none;
+    border-bottom:1px solid var(--line);
+    background:transparent;
+    padding:4px 2px;
+    outline:none;
+    transition:border-color 120ms ease;
+  }
+  input[type="text"]:focus{
+    border-bottom:1px solid var(--ink);
+  }
+  input[type="text"]:focus-visible{
+    outline:2px solid #1F2D3D33;
+    outline-offset:3px;
+    border-radius:2px;
+  }
+  .reset-btn{
+    margin-top:18px;
+    width:100%;
+    padding:10px 0;
+    background:transparent;
+    border:1px solid var(--line-strong);
+    border-radius:8px;
+    color:var(--muted);
+    font-size:13px;
+    font-family:var(--sans);
+    cursor:pointer;
+    transition:background 120ms ease, color 120ms ease;
+  }
+  .reset-btn:hover{background:#F0F1EE; color:var(--ink);}
+  .reset-btn:focus-visible{outline:2px solid #1F2D3D33; outline-offset:2px;}
+
+  .right-col{display:flex; flex-direction:column; gap:16px;}
+
+  .gauge-card{display:flex; flex-direction:column; align-items:center; padding-bottom:20px;}
+  .gauge-value{
+    font-family:var(--serif);
+    font-size:42px;
+    font-weight:700;
+    line-height:1;
+    margin-top:-6px;
+    transition:color 200ms ease;
+  }
+  .gauge-caption{font-size:12px; color:var(--muted); margin-top:2px; margin-bottom:14px;}
+  .status-pill{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    padding:7px 18px;
+    border-radius:999px;
+    font-size:13px;
+    font-weight:600;
+    transition:background 200ms ease, color 200ms ease;
+  }
+  .tip{
+    font-size:13px;
+    color:var(--muted);
+    margin-top:14px;
+    text-align:center;
+    max-width:34ch;
+    line-height:1.5;
+  }
+  .zone-labels{
+    display:flex;
+    justify-content:space-between;
+    width:260px;
+    margin-top:-4px;
+    font-size:10px;
+    color:var(--muted);
+    letter-spacing:0.03em;
+  }
+
+  .stat-row{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  .stat-num{
+    font-family:var(--serif);
+    font-size:26px;
+    font-weight:700;
+    margin-top:4px;
+    transition:color 200ms ease;
+  }
+
+  .bar-row{margin-bottom:12px;}
+  .bar-row:last-child{margin-bottom:0;}
+  .bar-top{
+    display:flex;
+    justify-content:space-between;
+    font-size:13px;
+    margin-bottom:5px;
+    color:#374151;
+  }
+  .bar-top .val{color:var(--muted);}
+  .bar-track{
+    height:7px;
+    background:#EEEFEC;
+    border-radius:4px;
+    overflow:hidden;
+  }
+  .bar-fill{
+    height:100%;
+    border-radius:4px;
+    transition:width 250ms ease;
+  }
+
+  @media (max-width:680px){
+    .grid{grid-template-columns:1fr;}
+    .zone-labels{width:220px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="eyebrow">Monthly ledger</div>
+  <h1>Budget Tracker</h1>
+  <p class="sub">Enter your income and monthly expenses to see exactly where you stand — no sign-up, nothing saved or sent anywhere.</p>
+
+  <div class="grid">
+    <!-- LEFT: inputs -->
+    <div class="card">
+      <div class="card-label">Enter your numbers</div>
+      <div id="fields"></div>
+      <button class="reset-btn" id="resetBtn" type="button">Reset all fields</button>
+    </div>
+
+    <!-- RIGHT: results -->
+    <div class="right-col">
+      <div class="card gauge-card">
+        <svg width="260" height="150" viewBox="0 0 260 150" role="img" aria-label="Savings rate gauge">
+          <path id="arcRed" stroke="#A6402E" stroke-width="16" fill="none"></path>
+          <path id="arcAmber" stroke="#9A6B1F" stroke-width="16" fill="none"></path>
+          <path id="arcGreen" stroke="#2F6F4E" stroke-width="16" fill="none"></path>
+          <line id="needle" stroke="#1F2D3D" stroke-width="3" stroke-linecap="round"></line>
+          <circle cx="130" cy="128" r="6" fill="#1F2D3D"></circle>
+        </svg>
+        <div class="zone-labels">
+          <span>Over budget</span><span>Tight</span><span>Healthy</span>
+        </div>
+        <div class="gauge-value" id="gaugeValue">—</div>
+        <div class="gauge-caption">savings rate</div>
+        <div class="status-pill" id="statusPill">Add your income to begin</div>
+        <div class="tip" id="tip"></div>
+      </div>
+
+      <div class="stat-row">
+        <div class="card">
+          <div class="card-label">Total expenses</div>
+          <div class="stat-num" id="totalExpenses">$0</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Savings</div>
+          <div class="stat-num" id="savings">$0</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Where it goes</div>
+        <div id="breakdown"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const FIELDS = [
+    { key: "income", label: "Monthly income", primary: true },
+    { key: "rent", label: "Rent" },
+    { key: "food", label: "Food" },
+    { key: "transportation", label: "Transportation" },
+    { key: "entertainment", label: "Entertainment" },
+  ];
+  const EXPENSE_COLORS = {
+    rent: "#3E5C76",
+    food: "#6E8B5C",
+    transportation: "#B08642",
+    entertainment: "#8A5A83",
+  };
+
+  const state = { income: "", rent: "", food: "", transportation: "", entertainment: "" };
+
+  const fieldsEl = document.getElementById("fields");
+  FIELDS.forEach((f, i) => {
+    const row = document.createElement("div");
+    row.className = "field-row" + (f.primary ? " primary" : "");
+    row.innerHTML = `
+      <label for="${f.key}">${f.label}</label>
+      <div class="input-wrap">
+        <span class="curr">$</span>
+        <input type="text" inputmode="decimal" placeholder="0" id="${f.key}" autocomplete="off" />
+      </div>
+    `;
+    fieldsEl.appendChild(row);
+  });
+
+  const breakdownEl = document.getElementById("breakdown");
+  FIELDS.filter(f => !f.primary).forEach(f => {
+    const row = document.createElement("div");
+    row.className = "bar-row";
+    row.innerHTML = `
+      <div class="bar-top"><span>${f.label}</span><span class="val" id="val-${f.key}">$0</span></div>
+      <div class="bar-track"><div class="bar-fill" id="bar-${f.key}" style="width:0%; background:${EXPENSE_COLORS[f.key]}"></div></div>
+    `;
+    breakdownEl.appendChild(row);
+  });
+
+  function formatMoney(n) {
+    const sign = n < 0 ? "-" : "";
+    const abs = Math.abs(Math.round(n));
+    return sign + "$" + abs.toLocaleString();
+  }
+
+  function statusFor(rate, income) {
+    if (income <= 0) return { label: "Add your income to begin", color: "var(--muted)", bg: "#EEEFEC", tip: "" };
+    if (rate < 0) return {
+      label: "Over budget", color: "var(--red)", bg: "var(--red-bg)",
+      tip: "You're spending more than you earn this month. Look for the largest bar below first."
+    };
+    if (rate < 10) return {
+      label: "Tight — little cushion", color: "var(--amber)", bg: "var(--amber-bg)",
+      tip: "You're saving something, but there's not much room for surprises."
+    };
+    if (rate < 20) return {
+      label: "On track", color: "var(--amber)", bg: "var(--amber-bg)",
+      tip: "Solid footing. Push toward 20%+ saved for a stronger cushion."
+    };
+    return {
+      label: "Healthy", color: "var(--green)", bg: "var(--green-bg)",
+      tip: "You're saving at a healthy rate. Nice work."
+    };
+  }
+
+  // Gauge geometry
+  const GAUGE_MIN = -30, GAUGE_MAX = 60;
+  const CX = 130, CY = 128, R = 100;
+  function angleForValue(v) {
+    const clamped = Math.max(GAUGE_MIN, Math.min(GAUGE_MAX, v));
+    const t = (clamped - GAUGE_MIN) / (GAUGE_MAX - GAUGE_MIN);
+    return -180 + t * 180;
+  }
+  function pointOnArc(angleDeg, radius) {
+    const rad = (angleDeg * Math.PI) / 180;
+    return { x: CX + radius * Math.cos(rad), y: CY + radius * Math.sin(rad) };
+  }
+  function arcPath(a0, a1, radius) {
+    const p0 = pointOnArc(a0, radius);
+    const p1 = pointOnArc(a1, radius);
+    const largeArc = Math.abs(a1 - a0) > 180 ? 1 : 0;
+    return `M ${p0.x} ${p0.y} A ${radius} ${radius} 0 ${largeArc} 1 ${p1.x} ${p1.y}`;
+  }
+  document.getElementById("arcRed").setAttribute("d", arcPath(-180, -120, R));
+  document.getElementById("arcAmber").setAttribute("d", arcPath(-120, -60, R));
+  document.getElementById("arcGreen").setAttribute("d", arcPath(-60, 0, R));
+
+  function render() {
+    const nums = {};
+    FIELDS.forEach(f => {
+      const n = parseFloat(state[f.key]);
+      nums[f.key] = Number.isFinite(n) ? n : 0;
+    });
+
+    const totalExpenses = nums.rent + nums.food + nums.transportation + nums.entertainment;
+    const savings = nums.income - totalExpenses;
+    const savingsRate = nums.income > 0 ? (savings / nums.income) * 100 : 0;
+    const status = statusFor(savingsRate, nums.income);
+
+    document.getElementById("totalExpenses").textContent = formatMoney(totalExpenses);
+    const savingsEl = document.getElementById("savings");
+    savingsEl.textContent = formatMoney(savings);
+    savingsEl.style.color = savings < 0 ? "var(--red)" : "var(--ink)";
+
+    const gaugeValueEl = document.getElementById("gaugeValue");
+    gaugeValueEl.textContent = nums.income > 0 ? savingsRate.toFixed(1) + "%" : "—";
+    gaugeValueEl.style.color = status.color;
+
+    const pill = document.getElementById("statusPill");
+    pill.textContent = status.label;
+    pill.style.background = status.bg;
+    pill.style.color = status.color;
+
+    document.getElementById("tip").textContent = status.tip;
+
+    const needleAngle = angleForValue(nums.income > 0 ? savingsRate : GAUGE_MIN);
+    const tip = pointOnArc(needleAngle, R - 20);
+    const needle = document.getElementById("needle");
+    needle.setAttribute("x1", CX);
+    needle.setAttribute("y1", CY);
+    needle.setAttribute("x2", tip.x);
+    needle.setAttribute("y2", tip.y);
+
+    const maxBar = Math.max(1, nums.rent, nums.food, nums.transportation, nums.entertainment);
+    ["rent", "food", "transportation", "entertainment"].forEach(key => {
+      document.getElementById("val-" + key).textContent = formatMoney(nums[key]);
+      document.getElementById("bar-" + key).style.width = (nums[key] / maxBar) * 100 + "%";
+    });
+  }
+
+  FIELDS.forEach(f => {
+    const input = document.getElementById(f.key);
+    input.addEventListener("input", (e) => {
+      const v = e.target.value;
+      if (v === "" || /^\d*\.?\d*$/.test(v)) {
+        state[f.key] = v;
+        render();
+      } else {
+        e.target.value = state[f.key];
+      }
+    });
+  });
+
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    FIELDS.forEach(f => {
+      state[f.key] = "";
+      document.getElementById(f.key).value = "";
+    });
+    render();
+  });
+
+  render();
+</script>
+</body>
+</html>
